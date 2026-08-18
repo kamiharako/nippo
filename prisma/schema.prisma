@@ -1,0 +1,96 @@
+// See docs/er-diagram.md for the design rationale behind this schema.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DailyReportStatus {
+  draft
+  submitted
+  approved
+}
+
+model SalesRep {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  managerId    Int?     @map("manager_id")
+  lastLoginAt  DateTime? @map("last_login_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  manager      SalesRep?  @relation("SalesRepManager", fields: [managerId], references: [id])
+  reports_to_me SalesRep[] @relation("SalesRepManager")
+
+  dailyReports DailyReport[]
+  sessions     Session[]
+
+  @@map("sales_reps")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  salesRepId Int     @map("sales_rep_id")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  salesRep  SalesRep @relation(fields: [salesRepId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model Customer {
+  id             Int      @id @default(autoincrement())
+  name           String
+  contactPerson  String?  @map("contact_person")
+  phone          String?
+  address        String?
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  visitReports   VisitReport[]
+
+  @@map("customers")
+}
+
+model DailyReport {
+  id             Int               @id @default(autoincrement())
+  salesRepId     Int               @map("sales_rep_id")
+  reportDate     DateTime          @map("report_date") @db.Date
+  problem        String?           @db.Text
+  plan           String?           @db.Text
+  status         DailyReportStatus @default(draft)
+  submittedAt    DateTime?         @map("submitted_at")
+  approvedAt     DateTime?         @map("approved_at")
+  managerComment String?           @map("manager_comment") @db.Text
+  commentedAt    DateTime?         @map("commented_at")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+
+  salesRep       SalesRep      @relation(fields: [salesRepId], references: [id])
+  visits         VisitReport[]
+
+  @@unique([salesRepId, reportDate])
+  @@map("daily_reports")
+}
+
+model VisitReport {
+  id            Int      @id @default(autoincrement())
+  dailyReportId Int      @map("daily_report_id")
+  customerId    Int      @map("customer_id")
+  visitContent  String   @map("visit_content") @db.Text
+  sortOrder     Int      @default(0) @map("sort_order")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  dailyReport   DailyReport @relation(fields: [dailyReportId], references: [id], onDelete: Cascade)
+  customer      Customer    @relation(fields: [customerId], references: [id])
+
+  @@map("visit_reports")
+}

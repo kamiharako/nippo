@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nippo
+      POSTGRES_PASSWORD: nippo
+      POSTGRES_DB: nippo
+    ports:
+      - "5432:5432"
+    volumes:
+      - nippo_db_data:/var/lib/postgresql/data
+
+volumes:
+  nippo_db_data:
