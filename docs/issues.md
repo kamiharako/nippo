@@ -12,8 +12,9 @@ GitHubへ移す場合はこのファイルの各見出し単位で `gh issue cre
 
 ## P1（不整合・優先対応）
 
-### #1 ログイン後の遷移先が画面定義と不一致（上長がSC04へ飛ばない）
+### #1 ログイン後の遷移先が画面定義と不一致（上長がSC04へ飛ばない） ✅ 対応済み
 **ラベル**: `bug` `auth`
+**状態**: 対応済み（branch `fix/1-login-redirect-role`）。`src/lib/landing.ts` の `landingPathForRole` を追加し、`login/page.tsx`・`login-form.tsx` がロール別（上長→`/approvals`、営業→`/reports`）に遷移。`next` パラメータがある場合は元の遷移先を優先。兼務ユーザーは #10 暫定方針どおり上長優先。
 
 **背景**
 `docs/screen-definition.md` SC00 では「上長として部下が1名以上紐づく場合はSC04（承認待ち一覧）へ、それ以外はSC01へ」と定義されている。

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LoginRequestSchema, type LoginRequest } from "@/lib/schemas/auth";
+import { landingPathForRole } from "@/lib/landing";
 
 // SC00 ログイン画面 (docs/screen-definition.md)
 export function LoginForm() {
@@ -31,13 +32,16 @@ export function LoginForm() {
       body: JSON.stringify(values),
     });
 
+    const body = await res.json().catch(() => null);
+
     if (!res.ok) {
-      const body = await res.json().catch(() => null);
       setServerError(body?.error?.message ?? "ログインに失敗しました");
       return;
     }
 
-    const next = searchParams.get("next") ?? "/reports";
+    // 保護ページからのリダイレクト(next)があれば元の遷移先を優先。
+    // 無ければロール別の初期画面へ (docs/screen-definition.md SC00)。
+    const next = searchParams.get("next") ?? landingPathForRole(Boolean(body?.is_manager));
     router.push(next);
     router.refresh();
   }
